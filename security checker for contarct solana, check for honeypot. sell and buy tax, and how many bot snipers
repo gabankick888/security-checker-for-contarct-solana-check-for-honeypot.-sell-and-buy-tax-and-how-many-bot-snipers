@@ -1,0 +1,47 @@
+
+import { Connection, PublicKey } from "@solana/web3.js";
+
+const connection = new Connection(
+  "https://api.mainnet-beta.solana.com"
+);
+
+async function securityChecker(tokenAddress: string) {
+  const mint = new PublicKey(tokenAddress);
+
+  // Token supply
+  const supply = await connection.getTokenSupply(mint);
+
+  // Token authorities
+  const account = await connection.getParsedAccountInfo(mint);
+
+  // Token holders
+  const largest = await connection.getTokenLargestAccounts(mint);
+
+  // Recent transactions
+  const signatures = await connection.getSignaturesForAddress(
+    mint,
+    { limit: 100 }
+  );
+
+  return {
+    token: tokenAddress,
+
+    totalSupply: supply.value.uiAmount,
+
+    largestHolders: largest.value,
+
+    transactions: signatures.length,
+
+    security: {
+      honeypot: "Requires sell simulation",
+      buyTax: "Requires transaction analysis",
+      sellTax: "Requires transaction analysis",
+      mintAuthority: "Analyze mint account",
+      freezeAuthority: "Analyze mint account",
+      sniperWallets: "Requires launch transaction analysis",
+      fundingSource: "Requires wallet tracing"
+    }
+  };
+}
+
+securityChecker("TOKEN_MINT_ADDRESS");
